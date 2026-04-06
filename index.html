@@ -1,0 +1,85 @@
+<script type="text/babel">
+const {useState, useEffect} = React;
+
+// ... [Your existing Constants: PRACTICE_TYPES, VEL_CATEGORIES, etc.] ...
+
+function App(){
+  const today = getToday();
+  const [logs, setLogs] = useState(() => JSON.parse(localStorage.getItem("ta_logs") || "{}"));
+  const [events, setEvents] = useState(() => JSON.parse(localStorage.getItem("ta_events") || "{}"));
+  const [goals, setGoals] = useState(() => JSON.parse(localStorage.getItem("ta_goals") || "[]"));
+  const [notes, setNotes] = useState(() => JSON.parse(localStorage.getItem("ta_notes") || "[]"));
+  const [view, setView] = useState("calendar");
+  const [sel, setSel] = useState(today);
+  // ... [Your other existing state hooks] ...
+
+  // SYNC FEATURE LOGIC
+  const exportData = () => {
+    const bundle = { logs, events, goals, notes };
+    navigator.clipboard.writeText(JSON.stringify(bundle));
+    alert("🚀 DATA COPIED! Paste this into the 'Import' box on your other device.");
+  };
+
+  const importData = () => {
+    const raw = prompt("Paste your Sync String here:");
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (data.logs) setLogs(data.logs);
+      if (data.events) setEvents(data.events);
+      if (data.goals) setGoals(data.goals);
+      if (data.notes) setNotes(data.notes);
+      alert("✅ SYNC COMPLETE!");
+    } catch (e) { alert("❌ Invalid Sync String."); }
+  };
+
+  return (
+    <div style={{minHeight:"100vh",background:"#0a0614",color:"#e2d9f3"}}>
+      <div style={{background:"linear-gradient(180deg,#130b24,#0a0614)",borderBottom:"1px solid #2d1f47",padding:"13px 16px",position:"sticky",top:0,zIndex:200}}>
+        <div style={{display:"flex",alignItems:"center",justifyContent:"space-between",marginBottom:10}}>
+          <div>
+            <div style={{fontFamily:"'Bebas Neue',sans-serif",fontSize:22,letterSpacing:"0.12em"}}>
+              <span style={{color:"#a855f7"}}>T</span>URNER <span style={{color:"#a855f7"}}>A</span>SCEND
+            </div>
+            {/* SYNC BUTTONS ADDED HERE */}
+            <div style={{display:"flex",gap:8,marginTop:6}}>
+              <button onClick={exportData} style={{background:"#a855f722",border:"1px solid #a855f7",color:"#a855f7",fontSize:9,padding:"2px 8px",borderRadius:4,cursor:"pointer"}}>📤 EXPORT</button>
+              <button onClick={importData} style={{background:"#38bdf822",border:"1px solid #38bdf8",color:"#38bdf8",fontSize:9,padding:"2px 8px",borderRadius:4,cursor:"pointer"}}>📥 IMPORT</button>
+            </div>
+          </div>
+        </div>
+        <div style={{display:"flex",gap:4,flexWrap:"wrap"}}>
+          {TABS.map(([v,l])=>(<button key={v} onClick={()=>setView(v)} style={{background:view===v?"#a855f722":"transparent",color:view===v?"#a855f7":"#4b3f6b",border:`1px solid ${view===v?"#a855f7":"#2d1f47"}`,borderRadius:8,padding:"5px 9px",fontSize:10,fontWeight:700}}>{l}</button>))}
+        </div>
+      </div>
+
+      <div style={{maxWidth:580,margin:"0 auto",padding:"18px 14px 48px"}}>
+        {/* ... [Your existing Calendar, Log, and Stats Views] ... */}
+
+        {view==="goals" && (
+          <div>
+            <div style={{background:"linear-gradient(135deg,#1a0728,#0e0820)",border:"1px solid #a855f733",borderRadius:18,padding:20,textAlign:"center",marginBottom:14}}>
+              <div style={{fontSize:9,color:"#6b5f8a",textTransform:"uppercase"}}>💰 Total Needed</div>
+              <div style={{fontFamily:"'Bebas Neue'",fontSize:42,color:"#a855f7"}}>${totG.toLocaleString()}</div>
+            </div>
+            {goals.map((g,i)=>(
+              <div key={i} style={{background:"#1a0f2e",border:"1px solid #2d1f47",borderRadius:14,padding:14,marginBottom:10,display:"flex",alignItems:"center",gap:10}}>
+                <div style={{width:4,height:36,background:g.color,borderRadius:2}}/>
+                <div>
+                  <div style={{fontSize:13,fontWeight:700}}>{g.label}</div>
+                  <div style={{fontFamily:"'Bebas Neue'",fontSize:20,color:g.color}}>${parseFloat(g.amount).toLocaleString()}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+</script>
+</body>
+</html>
